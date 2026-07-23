@@ -2,17 +2,18 @@ package com.breakinblocks.dynamic_brewing.recipe;
 
 import java.lang.ref.WeakReference;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 
 /** Reload-safe NeoForge view of a recipe managed by Minecraft's recipe manager. */
 public final class RecipeManagerBrewingRecipe implements IBrewingRecipe {
     private final WeakReference<Level> level;
-    private final ResourceLocation id;
+    private final ResourceKey<Recipe<?>> id;
 
-    public RecipeManagerBrewingRecipe(Level level, ResourceLocation id) {
+    public RecipeManagerBrewingRecipe(Level level, ResourceKey<Recipe<?>> id) {
         this.level = new WeakReference<>(level);
         this.id = id;
     }
@@ -46,7 +47,7 @@ public final class RecipeManagerBrewingRecipe implements IBrewingRecipe {
                 : ItemStack.EMPTY;
     }
 
-    public ResourceLocation id() {
+    public ResourceKey<Recipe<?>> id() {
         return id;
     }
 
@@ -56,7 +57,7 @@ public final class RecipeManagerBrewingRecipe implements IBrewingRecipe {
             return Optional.empty();
         }
 
-        return currentLevel.getRecipeManager().byKey(id)
+        return BrewingRecipeSnapshot.recipeManager(currentLevel).byKey(id)
                 .filter(holder -> holder.value() instanceof BrewingRecipe)
                 .map(holder -> (BrewingRecipe) holder.value());
     }

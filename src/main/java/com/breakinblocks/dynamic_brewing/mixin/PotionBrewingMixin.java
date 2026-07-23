@@ -53,7 +53,7 @@ abstract class PotionBrewingMixin implements PotionBrewingAccess {
     @Override
     public BrewingRecipeSnapshot dynamicBrewing$getSnapshot(Level level) {
         BrewingRecipeSnapshot snapshot = dynamicBrewing$snapshot;
-        if (snapshot == null || !snapshot.isCurrent(level.getRecipeManager())) {
+        if (snapshot == null || !snapshot.isCurrent(BrewingRecipeSnapshot.recipeManager(level))) {
             snapshot = BrewingRecipeSnapshot.create(level, registry.recipes());
             dynamicBrewing$snapshot = snapshot;
         }

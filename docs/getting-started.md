@@ -6,11 +6,11 @@ The replacement also applies to runtime consumers of the level's `PotionBrewing`
 
 ## Requirements
 
-- Minecraft 1.21.8
-- NeoForge 21.8.54
-- JEI 24.2.0.6 is optional
+- Minecraft 1.21.10
+- NeoForge 21.10.64
+- JEI 26.3.0.31 is optional
 
-Install Dynamic Brewing like any other NeoForge mod. JEI may be omitted when its integration is not needed. KubeJS does not publish a Minecraft 1.21.8 build, so use datapacks on this branch.
+Install Dynamic Brewing like any other NeoForge mod. JEI may be omitted when its integration is not needed. KubeJS does not publish a Minecraft 1.21.10 build, so use datapacks on this branch.
 
 ## Adding a recipe
 

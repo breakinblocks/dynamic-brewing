@@ -32,22 +32,11 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
-    maven {
-        name = 'LatvianDev'
-        url = 'https://maven.latvian.dev/releases'
-        content { includeGroupByRegex 'dev\\.latvian\\..*' }
-    }
-    maven {
-        name = 'JitPack'
-        url = 'https://jitpack.io'
-        content { includeGroupByRegex 'com\\.github\\..*' }
-    }
-    maven {
-        name = 'BlameJared'
-        url = 'https://maven.blamejared.com'
-        content { includeGroup 'mezz.jei' }
-    }
 }
+
+sourceSets.main.java.exclude 'com/breakinblocks/dynamic_brewing/compat/jei/DynamicBrewingJeiPlugin.java'
+sourceSets.main.java.exclude 'com/breakinblocks/dynamic_brewing/compat/kubejs/**'
+sourceSets.main.java.exclude 'com/breakinblocks/dynamic_brewing/mixin/kubejs/**'
 
 sourceSets {
     gameTest {
@@ -63,11 +52,6 @@ configurations {
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     addModdingDependenciesTo sourceSets.gameTest
 
@@ -110,12 +94,6 @@ neoForge {
 }
 
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-
-    compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
-    localRuntime "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
@@ -123,8 +101,6 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             minecraft_version_range: minecraft_version_range,
             neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
-            kubejs_version_range   : kubejs_version_range,
-            jei_version_range      : jei_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
@@ -203,7 +179,6 @@ publishMods {
         javaVersions.add(JavaVersion.VERSION_21)
         clientRequired = true
         serverRequired = true
-        optional('jei', 'kubejs')
     }
 }
 

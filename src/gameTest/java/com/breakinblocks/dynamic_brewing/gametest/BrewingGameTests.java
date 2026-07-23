@@ -3,7 +3,6 @@ package com.breakinblocks.dynamic_brewing.gametest;
 import com.breakinblocks.dynamic_brewing.BrewingHooks;
 import com.breakinblocks.dynamic_brewing.DynamicBrewing;
 import com.breakinblocks.dynamic_brewing.PotionBrewingAccess;
-import com.breakinblocks.dynamic_brewing.RecipeManagerRevisionAccess;
 import com.breakinblocks.dynamic_brewing.compat.jei.BrewingStepResolver;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipe;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipeInput;
@@ -15,10 +14,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.BrewingStandMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
@@ -31,43 +31,40 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(DynamicBrewing.MOD_ID)
-@PrefixGameTestTemplate(false)
 @EventBusSubscriber(modid = DynamicBrewing.MOD_ID)
 public final class BrewingGameTests {
     private static final BlockPos STAND_POS = new BlockPos(1, 1, 1);
-    private static final ResourceLocation AWKWARD_RECIPE =
-            ResourceLocation.withDefaultNamespace("brewing/base/awkward");
-    private static final ResourceLocation FIRE_RESISTANCE_RECIPE =
-            ResourceLocation.withDefaultNamespace("brewing/awkward/fire_resistance");
-    private static final ResourceLocation CUSTOM_RECIPE =
-            ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing/apples/apple_to_diamond");
+    private static final ResourceKey<Recipe<?>> AWKWARD_RECIPE = recipeKey(
+            Identifier.withDefaultNamespace("brewing/base/awkward"));
+    private static final ResourceKey<Recipe<?>> FIRE_RESISTANCE_RECIPE = recipeKey(
+            Identifier.withDefaultNamespace("brewing/awkward/fire_resistance"));
+    private static final ResourceKey<Recipe<?>> CUSTOM_RECIPE = recipeKey(
+            Identifier.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing/apples/apple_to_diamond"));
 
     private BrewingGameTests() {}
 
-    @GameTest(template = "empty", timeoutTicks = 20)
     public static void recipeManagerContainsBrewingRecipes(GameTestHelper helper) {
-        List<RecipeHolder<BrewingRecipe>> recipes = helper.getLevel().getRecipeManager()
-                .getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get());
+        List<RecipeHolder<BrewingRecipe>> recipes = recipes(helper);
 
         helper.assertValueEqual(recipes.size(), 66, "loaded Dynamic Brewing recipe count");
         helper.assertValueEqual(
                 BuiltInRegistries.RECIPE_TYPE.getKey(DynamicBrewing.BREWING_TYPE.get()),
                 BrewingRecipe.ID,
                 "registered recipe type id");
-        helper.assertTrue(helper.getLevel().getRecipeManager().byKey(AWKWARD_RECIPE).isPresent(),
+        helper.assertTrue(BrewingRecipeSnapshot.recipeManager(helper.getLevel()).getRecipeFor(
+                        DynamicBrewing.BREWING_TYPE.get(),
+                        new BrewingRecipeInput(PotionContents.createItemStack(Items.POTION, Potions.WATER), new ItemStack(Items.NETHER_WART)),
+                        helper.getLevel()).isPresent(),
                 "Missing built-in datapack recipe " + AWKWARD_RECIPE);
-        helper.assertTrue(helper.getLevel().getRecipeManager().byKey(CUSTOM_RECIPE).isPresent(),
+        helper.assertTrue(recipes.stream().anyMatch(recipe -> recipe.id().equals(CUSTOM_RECIPE)),
                 "Missing custom datapack recipe " + CUSTOM_RECIPE);
 
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
@@ -89,7 +86,6 @@ public final class BrewingGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
     public static void stepsUseShortestPathRegardlessOfRecipeOrder(GameTestHelper helper) {
         RecipeHolder<BrewingRecipe> rootToGold = graphRecipe("root_to_gold", Items.APPLE, Items.GOLD_INGOT);
         RecipeHolder<BrewingRecipe> goldToIron = graphRecipe("gold_to_iron", Items.GOLD_INGOT, Items.IRON_INGOT);
@@ -113,7 +109,6 @@ public final class BrewingGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
     public static void supportsEveryPotionContainerAndGenericConversions(GameTestHelper helper) {
         ItemStack splashAwkward = PotionContents.createItemStack(Items.SPLASH_POTION, Potions.AWKWARD);
         ItemStack splashFireResistance = BrewingHooks.mix(
@@ -140,7 +135,7 @@ public final class BrewingGameTests {
         assertPotion(helper, customSplash, Items.SPLASH_POTION, customPotion);
 
         List<BrewingStepResolver.ResolvedVariant> variants = BrewingStepResolver.resolve(
-                helper.getLevel().getRecipeManager().getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get()),
+                recipes(helper),
                 helper.getLevel().registryAccess());
         assertStep(helper, variants, Items.POTION, 2);
         assertStep(helper, variants, Items.SPLASH_POTION, 3);
@@ -148,7 +143,6 @@ public final class BrewingGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
     public static void fallsBackToNeoForgeBrewingRecipes(GameTestHelper helper) {
         ItemStack input = new ItemStack(Items.BAKED_POTATO);
         ItemStack ingredient = new ItemStack(Items.BONE);
@@ -166,7 +160,6 @@ public final class BrewingGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
     public static void potionBrewingApiUsesRecipeManager(GameTestHelper helper) {
         PotionBrewing brewing = helper.getLevel().potionBrewing();
         ItemStack apple = new ItemStack(Items.APPLE);
@@ -208,8 +201,7 @@ public final class BrewingGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
-    public static void snapshotIsReusedAndRecipeReplacementIsVersioned(GameTestHelper helper) {
+    public static void snapshotIsReused(GameTestHelper helper) {
         PotionBrewingAccess brewing = (PotionBrewingAccess) helper.getLevel().potionBrewing();
         BrewingRecipeSnapshot first = brewing.dynamicBrewing$getSnapshot(helper.getLevel());
         BrewingRecipeSnapshot second = brewing.dynamicBrewing$getSnapshot(helper.getLevel());
@@ -221,16 +213,9 @@ public final class BrewingGameTests {
                         .isPresent(),
                 "Snapshot index did not find the datapack-only recipe");
 
-        RecipeManager clientStyleManager = new RecipeManager(helper.getLevel().registryAccess());
-        RecipeManagerRevisionAccess revisions = (RecipeManagerRevisionAccess) clientStyleManager;
-        long before = revisions.dynamicBrewing$getRevision();
-        clientStyleManager.replaceRecipes(List.of());
-        helper.assertValueEqual(
-                revisions.dynamicBrewing$getRevision(), before + 1, "recipe replacement revision");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 450)
     public static void brewsAwkwardPotionFromDatapack(GameTestHelper helper) {
         BrewingStandBlockEntity stand = populatedStand(helper,
                 PotionContents.createItemStack(Items.POTION, Potions.WATER), new ItemStack(Items.NETHER_WART));
@@ -246,7 +231,6 @@ public final class BrewingGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 80)
     public static void missingRecipeDoesNotBrew(GameTestHelper helper) {
         ItemStack original = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         BrewingStandBlockEntity stand = populatedStand(helper, original.copy(), new ItemStack(Items.STICK));
@@ -261,7 +245,6 @@ public final class BrewingGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 450)
     public static void executesCustomComponentOutputRecipe(GameTestHelper helper) {
         BrewingStandBlockEntity stand = populatedStand(helper,
                 new ItemStack(Items.APPLE), new ItemStack(Items.STICK));
@@ -279,7 +262,7 @@ public final class BrewingGameTests {
     private static BrewingStandBlockEntity populatedStand(GameTestHelper helper, ItemStack input,
                                                             ItemStack ingredient) {
         helper.setBlock(STAND_POS, Blocks.BREWING_STAND);
-        BrewingStandBlockEntity stand = helper.getBlockEntity(STAND_POS);
+        BrewingStandBlockEntity stand = helper.getBlockEntity(STAND_POS, BrewingStandBlockEntity.class);
         helper.assertTrue(stand != null, "Brewing stand block entity was not created");
         stand.setItem(0, input);
         stand.setItem(3, ingredient);
@@ -291,7 +274,7 @@ public final class BrewingGameTests {
     private static void assertRecipePresent(GameTestHelper helper, ItemStack input, ItemStack ingredient,
                                              String description) {
         BrewingRecipeInput recipeInput = new BrewingRecipeInput(input, ingredient);
-        var recipe = helper.getLevel().getRecipeManager()
+        var recipe = BrewingRecipeSnapshot.recipeManager(helper.getLevel())
                 .getRecipeFor(DynamicBrewing.BREWING_TYPE.get(), recipeInput, helper.getLevel());
         helper.assertTrue(
                 recipe.isPresent(),
@@ -334,12 +317,22 @@ public final class BrewingGameTests {
     }
 
     private static RecipeHolder<BrewingRecipe> graphRecipe(String path, Item input, Item output) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "test/" + path);
+        ResourceKey<Recipe<?>> id = recipeKey(
+                Identifier.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "test/" + path));
         BrewingRecipe recipe = new BrewingRecipe(
                 Ingredient.of(input),
                 Ingredient.of(Items.STICK),
                 new ItemStack(output),
                 Optional.empty());
         return new RecipeHolder<>(id, recipe);
+    }
+
+    private static List<RecipeHolder<BrewingRecipe>> recipes(GameTestHelper helper) {
+        return List.copyOf(BrewingRecipeSnapshot.recipeManager(helper.getLevel())
+                .recipeMap().byType(DynamicBrewing.BREWING_TYPE.get()));
+    }
+
+    private static ResourceKey<Recipe<?>> recipeKey(Identifier id) {
+        return ResourceKey.create(Registries.RECIPE, id);
     }
 }

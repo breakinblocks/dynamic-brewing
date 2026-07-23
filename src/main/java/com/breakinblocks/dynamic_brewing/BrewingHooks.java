@@ -30,7 +30,7 @@ public final class BrewingHooks {
     public static boolean hasContainerMix(Level level, ItemStack input, ItemStack ingredient) {
         return find(level, input, ingredient)
                 .map(holder -> holder.value().assemble(
-                        new BrewingRecipeInput(input, ingredient), level.registryAccess()))
+                        new BrewingRecipeInput(input, ingredient)))
                 .filter(output -> !output.isEmpty() && !output.is(input.getItem()))
                 .isPresent();
     }
@@ -38,7 +38,7 @@ public final class BrewingHooks {
     public static boolean hasPotionMix(Level level, ItemStack input, ItemStack ingredient) {
         return find(level, input, ingredient)
                 .map(holder -> holder.value().assemble(
-                        new BrewingRecipeInput(input, ingredient), level.registryAccess()))
+                        new BrewingRecipeInput(input, ingredient)))
                 .filter(output -> output.is(input.getItem()))
                 .filter(output -> !ItemStack.isSameItemSameComponents(output, input))
                 .isPresent();
@@ -48,7 +48,7 @@ public final class BrewingHooks {
         Optional<RecipeHolder<BrewingRecipe>> dataRecipe = find(level, input, ingredient);
         if (dataRecipe.isPresent()) {
             return dataRecipe.get().value().assemble(
-                    new BrewingRecipeInput(input, ingredient), level.registryAccess());
+                    new BrewingRecipeInput(input, ingredient));
         }
 
         ItemStack neoForgeOutput = findNeoForgeOutput(level, input, ingredient);

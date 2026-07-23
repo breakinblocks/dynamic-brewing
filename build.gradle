@@ -1,5 +1,5 @@
 plugins {
-    id 'java'
+    id 'java-library'
     id 'idea'
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.142'
@@ -29,7 +29,7 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     maven {
@@ -63,11 +63,6 @@ configurations {
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     addModdingDependenciesTo sourceSets.gameTest
 
@@ -200,7 +195,6 @@ publishMods {
         accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
                 .orElse(localEnvironmentVariable('CURSEFORGE_TOKEN'))
         minecraftVersions.add(minecraft_version)
-        javaVersions.add(JavaVersion.VERSION_21)
         clientRequired = true
         serverRequired = true
         optional('jei', 'kubejs')

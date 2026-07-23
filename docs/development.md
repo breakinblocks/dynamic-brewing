@@ -1,6 +1,6 @@
 # Development
 
-Dynamic Brewing targets Java 21, Minecraft 1.21.1, and NeoForge 21.1.242.
+Dynamic Brewing targets Java 25, Minecraft 26.1.2, and NeoForge 26.1.2.64-beta.
 
 ## Commands
 

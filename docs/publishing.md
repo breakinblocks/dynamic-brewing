@@ -13,7 +13,7 @@ mod_version=0.1.0
 Create a matching, non-empty changelog at `metadata/changelogs/<mod_version>.md`. The changelog must mention the exact `mod_version`. Published Maven coordinates use the Minecraft-prefixed version, for example:
 
 ```text
-com.breakinblocks:dynamic-brewing:1.21.4-0.1.0
+com.breakinblocks:dynamic-brewing:1.21.7-0.1.0
 ```
 
 Versions ending in `-SNAPSHOT` publish to the BreakinBlocks snapshot repository; all other versions publish to the release repository.

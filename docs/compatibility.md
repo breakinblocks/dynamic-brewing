@@ -18,11 +18,11 @@ Server datapack reloads replace the recipe manager, while client recipe synchron
 
 ## JEI
 
-JEI does not publish a Minecraft 1.21.6 build, so JEI integration is unavailable on this branch.
+JEI integration is available on this branch and mirrors the authoritative server recipe snapshot.
 
 ## KubeJS
 
-KubeJS does not publish a Minecraft 1.21.6 build. KubeJS integration is therefore unavailable on this branch; datapacks provide the supported scripting-independent replacement mechanism.
+KubeJS does not publish a Minecraft 1.21.8 build. KubeJS integration is therefore unavailable on this branch; datapacks provide the supported scripting-independent replacement mechanism.
 
 ## Client and server
 

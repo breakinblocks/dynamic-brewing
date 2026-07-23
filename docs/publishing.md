@@ -13,7 +13,7 @@ mod_version=0.1.0
 Create a matching, non-empty changelog at `metadata/changelogs/<mod_version>.md`. The changelog must mention the exact `mod_version`. Published Maven coordinates use the Minecraft-prefixed version, for example:
 
 ```text
-com.breakinblocks:dynamic-brewing:1.21.4-0.1.0
+com.breakinblocks:dynamic-brewing:1.21.6-0.1.0
 ```
 
 Versions ending in `-SNAPSHOT` publish to the BreakinBlocks snapshot repository; all other versions publish to the release repository.
@@ -39,7 +39,7 @@ Run the complete release task:
 ./gradlew publishMods
 ```
 
-The task validates the CurseForge project identity and `metadata/changelogs/<mod_version>.md` before uploading. The CurseForge file is marked as required on both client and server, while JEI is declared as an optional relation. When `MAVEN_USER` is present, `publishMods` also runs `publishMavenJavaPublicationToBreakInBlocksRepository`.
+The task validates the CurseForge project identity and `metadata/changelogs/<mod_version>.md` before uploading. The CurseForge file is marked as required on both client and server. When `MAVEN_USER` is present, `publishMods` also runs `publishMavenJavaPublicationToBreakInBlocksRepository`.
 
 To publish only the Maven artifact:
 

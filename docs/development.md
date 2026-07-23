@@ -1,6 +1,6 @@
 # Development
 
-Dynamic Brewing targets Java 21, Minecraft 1.21.4, and NeoForge 21.4.157.
+Dynamic Brewing targets Java 21, Minecraft 1.21.6, and NeoForge 21.6.20-beta.
 
 ## Commands
 
@@ -14,7 +14,7 @@ Dynamic Brewing targets Java 21, Minecraft 1.21.4, and NeoForge 21.4.157.
 
 ## Source layout
 
-- `src/main/java`: recipe implementation, brewing hooks, networking, mixins, and JEI integration
+- `src/main/java`: recipe implementation, brewing hooks, and mixins
 - `src/main/resources/data/minecraft/recipe/brewing`: built-in vanilla-equivalent recipes
 - `src/gameTest`: integration tests and test-only data
 - `docs`: user and contributor documentation
@@ -31,6 +31,6 @@ Before publishing:
 
 1. Run a clean build.
 2. Run all GameTests.
-3. Launch with and without JEI.
+3. Launch a dedicated server and client without optional integrations.
 4. Inspect the JAR for test classes and fixtures.
 5. Check runtime logs for mixin, recipe-sync, and optional-integration errors.

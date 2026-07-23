@@ -1,11 +1,9 @@
 package com.breakinblocks.dynamic_brewing.mixin;
 
 import com.breakinblocks.dynamic_brewing.RecipeManagerRevisionAccess;
-import com.google.gson.JsonElement;
-import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,19 +22,14 @@ abstract class RecipeManagerMixin implements RecipeManagerRevisionAccess {
     }
 
     @Inject(
-            method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;"
+            method = "apply(Lnet/minecraft/world/item/crafting/RecipeMap;Lnet/minecraft/server/packs/resources/ResourceManager;"
                     + "Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             at = @At("RETURN"))
     private void dynamicBrewing$recipesApplied(
-            Map<ResourceLocation, JsonElement> recipes,
+            RecipeMap recipes,
             ResourceManager resourceManager,
             ProfilerFiller profiler,
             CallbackInfo ci) {
-        dynamicBrewing$revision++;
-    }
-
-    @Inject(method = "replaceRecipes", at = @At("RETURN"))
-    private void dynamicBrewing$recipesReplaced(Iterable<?> recipes, CallbackInfo ci) {
         dynamicBrewing$revision++;
     }
 }

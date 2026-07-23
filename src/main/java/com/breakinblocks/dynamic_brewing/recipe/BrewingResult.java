@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -58,9 +57,8 @@ public sealed interface BrewingResult
     ItemStack preview();
 
     default List<ItemStack> displayInputs(Ingredient input, HolderLookup.Provider registries) {
-        return Arrays.stream(input.getItems())
-                .filter(stack -> !stack.isEmpty())
-                .map(ItemStack::copy)
+        return input.items().stream()
+                .map(holder -> new ItemStack(holder.value()))
                 .toList();
     }
 
@@ -133,9 +131,8 @@ public sealed interface BrewingResult
 
         @Override
         public List<ItemStack> displayInputs(Ingredient input, HolderLookup.Provider registries) {
-            List<Item> inputItems = Arrays.stream(input.getItems())
-                    .filter(stack -> !stack.isEmpty())
-                    .map(ItemStack::getItem)
+            List<Item> inputItems = input.items().stream()
+                    .map(Holder::value)
                     .distinct()
                     .toList();
 

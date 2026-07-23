@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.breakinblocks.dynamic_brewing.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PotionBrewingMixin",
+    "RecipeManagerMixin",
+    "ServerLevelBrewingContextMixin"
+  ],
+  "client": [
+    "client.ClientLevelBrewingContextMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

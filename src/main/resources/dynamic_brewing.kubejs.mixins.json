@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.breakinblocks.dynamic_brewing.mixin.kubejs",
+  "plugin": "com.breakinblocks.dynamic_brewing.mixin.kubejs.KubeJsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RecipesKubeEventMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

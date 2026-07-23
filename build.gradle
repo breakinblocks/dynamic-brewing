@@ -1,0 +1,258 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.142'
+    id 'me.modmuss50.mod-publish-plugin' version '1.1.0'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+def localEnv = [:]
+def localEnvFile = file('.env')
+if (localEnvFile.isFile()) {
+    localEnvFile.eachLine { line ->
+        def trimmed = line.trim()
+        if (!trimmed || trimmed.startsWith('#') || !trimmed.contains('=')) {
+            return
+        }
+
+        def parts = trimmed.split('=', 2)
+        localEnv[parts[0].trim()] = parts[1].trim().replaceAll(/^['"]|['"]$/, '')
+    }
+}
+
+def localEnvironmentVariable = { String name -> providers.provider { localEnv[name] } }
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven {
+        name = 'LatvianDev'
+        url = 'https://maven.latvian.dev/releases'
+        content { includeGroupByRegex 'dev\\.latvian\\..*' }
+    }
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content { includeGroupByRegex 'com\\.github\\..*' }
+    }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    addModdingDependenciesTo sourceSets.gameTest
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        "${mod_id}_gametest" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gameTest)
+        }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+            loadedMods = [mods."${mod_id}"]
+        }
+
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+            loadedMods = [mods."${mod_id}"]
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gameTest')
+            sourceSet = sourceSets.gameTest
+            loadedMods = [mods."${mod_id}_gametest"]
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+}
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+    localRuntime "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            kubejs_version_range   : kubejs_version_range,
+            jei_version_range      : jei_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(Jar).configureEach {
+    includeEmptyDirs = false
+}
+
+tasks.named('processGameTestResources', ProcessResources) {
+    def encodedTemplate = layout.projectDirectory.file('src/gameTest/templates/empty.nbt.b64')
+    inputs.file(encodedTemplate)
+
+    doLast {
+        def target = destinationDir.toPath().resolve('data/dynamic_brewing/structure/empty.nbt')
+        java.nio.file.Files.createDirectories(target.parent)
+        java.nio.file.Files.write(target, encodedTemplate.asFile.text.trim().decodeBase64())
+    }
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'BreakInBlocks'
+            url = version.toString().endsWith('-SNAPSHOT')
+                    ? 'https://maven.breakinblocks.com/snapshots'
+                    : 'https://maven.breakinblocks.com/releases'
+            credentials {
+                username = System.getenv('MAVEN_USER') ?: ''
+                password = System.getenv('MAVEN_TOKEN') ?: ''
+            }
+        }
+    }
+}
+
+def publishModVersion = mod_version.toString()
+def publishChangelogFile = file("metadata/changelogs/${publishModVersion}.md")
+def curseforgeProjectId = providers.environmentVariable('CURSEFORGE_PROJECT_ID')
+        .orElse(localEnvironmentVariable('CURSEFORGE_PROJECT_ID'))
+        .orElse(providers.gradleProperty('curseforge_project_id'))
+def curseforgeProjectSlug = providers.environmentVariable('CURSEFORGE_PROJECT_SLUG')
+        .orElse(localEnvironmentVariable('CURSEFORGE_PROJECT_SLUG'))
+        .orElse(providers.gradleProperty('curseforge_project_slug'))
+        .orElse('dynamic-brewing')
+
+publishMods {
+    file = jar.archiveFile
+    changelog = publishChangelogFile.isFile() ? publishChangelogFile.text.trim() : ''
+    type = STABLE
+    modLoaders.add('neoforge')
+
+    curseforge {
+        projectId = curseforgeProjectId.orElse('')
+        projectSlug = curseforgeProjectSlug
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+                .orElse(localEnvironmentVariable('CURSEFORGE_TOKEN'))
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_21)
+        clientRequired = true
+        serverRequired = true
+        optional('jei', 'kubejs')
+    }
+}
+
+def validatePublishChangelog = tasks.register('validatePublishChangelog') {
+    inputs.file(publishChangelogFile)
+
+    doLast {
+        if (!publishChangelogFile.isFile() || publishChangelogFile.text.trim().isEmpty()) {
+            throw new GradleException("${publishChangelogFile} is required and must not be empty before publishing.")
+        }
+
+        if (!publishChangelogFile.text.contains(publishModVersion)) {
+            throw new GradleException("${publishChangelogFile} must mention mod_version ${publishModVersion}.")
+        }
+    }
+}
+
+def validateCurseForgeProject = tasks.register('validateCurseForgeProject') {
+    inputs.property('curseforgeProjectId', curseforgeProjectId.orElse(''))
+    inputs.property('curseforgeProjectSlug', curseforgeProjectSlug)
+
+    doLast {
+        if (!curseforgeProjectId.orNull?.trim()) {
+            throw new GradleException(
+                    'Set CURSEFORGE_PROJECT_ID or -Pcurseforge_project_id=<id> before publishing to CurseForge.')
+        }
+
+        if (!curseforgeProjectSlug.get().trim()) {
+            throw new GradleException(
+                    'Set CURSEFORGE_PROJECT_SLUG or -Pcurseforge_project_slug=<slug> before publishing to CurseForge.')
+        }
+    }
+}
+
+tasks.named('publishCurseforge') {
+    dependsOn validatePublishChangelog, validateCurseForgeProject
+}
+
+tasks.named('publishMods') {
+    dependsOn validatePublishChangelog
+
+    if (providers.environmentVariable('MAVEN_USER').isPresent()) {
+        dependsOn 'publishMavenJavaPublicationToBreakInBlocksRepository'
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

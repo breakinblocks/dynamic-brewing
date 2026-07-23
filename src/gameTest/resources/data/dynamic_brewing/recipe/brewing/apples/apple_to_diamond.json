@@ -1,0 +1,12 @@
+{
+  "type": "dynamic_brewing:brewing",
+  "input": { "item": "minecraft:apple" },
+  "ingredient": { "item": "minecraft:stick" },
+  "result": {
+    "id": "minecraft:diamond",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": "\"Data-brewed Diamond\""
+    }
+  }
+}

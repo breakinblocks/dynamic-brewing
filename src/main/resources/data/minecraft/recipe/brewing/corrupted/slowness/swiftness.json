@@ -1,0 +1,21 @@
+{
+  "type": "dynamic_brewing:brewing",
+  "input": {
+    "type": "neoforge:components",
+    "items": [
+      "minecraft:potion",
+      "minecraft:splash_potion",
+      "minecraft:lingering_potion"
+    ],
+    "components": {
+      "minecraft:potion_contents": "minecraft:swiftness"
+    }
+  },
+  "ingredient": {
+    "item": "minecraft:fermented_spider_eye"
+  },
+  "result": {
+    "type": "dynamic_brewing:potion",
+    "potion": "minecraft:slowness"
+  }
+}

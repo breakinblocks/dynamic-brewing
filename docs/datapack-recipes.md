@@ -104,10 +104,10 @@ An explicit value also establishes the displayed distance of that recipe's outpu
 
 ## Replacing recipes
 
-Recipe IDs follow normal datapack priority rules. A higher-priority datapack can replace a recipe by declaring the same ID. KubeJS can remove recipes by ID, namespace, input, or output.
+Recipe IDs follow normal datapack priority rules. A higher-priority datapack can replace a recipe by declaring the same ID.
 
 Avoid multiple recipes that match the same input and ingredient. Minecraft's recipe manager returns one matching recipe, but overlapping recipe order is not a stable prioritization mechanism.
 
 ## Built-in recipes
 
-Dynamic Brewing supplies 65 Minecraft-owned recipe files below `data/minecraft/recipe/brewing/`: 63 potion transformations plus generic splash and lingering conversions. They are grouped into `base`, `awkward`, `corrupted`, `long`, `strong`, `splash`, and `lingering` paths. A datapack or KubeJS script can replace or remove them like any other recipe.
+Dynamic Brewing supplies 65 Minecraft-owned recipe files below `data/minecraft/recipe/brewing/`: 63 potion transformations plus generic splash and lingering conversions. They are grouped into `base`, `awkward`, `corrupted`, `long`, `strong`, `splash`, and `lingering` paths. A datapack can replace or remove them like any other recipe.

@@ -1,1 +1,0 @@
-com.breakinblocks.dynamic_brewing.compat.kubejs.DynamicBrewingKubeJsPlugin kubejs

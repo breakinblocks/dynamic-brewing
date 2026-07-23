@@ -18,7 +18,7 @@ public final class BrewingRecipeSerializer implements RecipeSerializer<BrewingRe
             Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("steps").forGetter(BrewingRecipe::steps)
     ).apply(instance, BrewingRecipe::new));
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, BrewingRecipe> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<RegistryFriendlyByteBuf, BrewingRecipe> STREAM_CODEC = StreamCodec.of(
             (buffer, recipe) -> {
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.input());
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.ingredient());

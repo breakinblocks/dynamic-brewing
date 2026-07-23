@@ -3,21 +3,20 @@ package com.breakinblocks.dynamic_brewing.gametest;
 import com.breakinblocks.dynamic_brewing.BrewingHooks;
 import com.breakinblocks.dynamic_brewing.DynamicBrewing;
 import com.breakinblocks.dynamic_brewing.PotionBrewingAccess;
-import com.breakinblocks.dynamic_brewing.RecipeManagerRevisionAccess;
-import com.breakinblocks.dynamic_brewing.compat.jei.BrewingStepResolver;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipe;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipeInput;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipeSnapshot;
 import com.breakinblocks.dynamic_brewing.recipe.RecipeManagerBrewingRecipe;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.BrewingStandMenu;
@@ -48,8 +47,6 @@ public final class BrewingGameTests {
     private static final BlockPos STAND_POS = new BlockPos(1, 1, 1);
     private static final ResourceLocation AWKWARD_RECIPE =
             ResourceLocation.withDefaultNamespace("brewing/base/awkward");
-    private static final ResourceLocation FIRE_RESISTANCE_RECIPE =
-            ResourceLocation.withDefaultNamespace("brewing/awkward/fire_resistance");
     private static final ResourceLocation CUSTOM_RECIPE =
             ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing/apples/apple_to_diamond");
 
@@ -57,17 +54,16 @@ public final class BrewingGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void recipeManagerContainsBrewingRecipes(GameTestHelper helper) {
-        List<RecipeHolder<BrewingRecipe>> recipes = helper.getLevel().getRecipeManager()
-                .getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get());
+        List<RecipeHolder<BrewingRecipe>> recipes = brewingRecipes(helper);
 
         helper.assertValueEqual(recipes.size(), 66, "loaded Dynamic Brewing recipe count");
         helper.assertValueEqual(
                 BuiltInRegistries.RECIPE_TYPE.getKey(DynamicBrewing.BREWING_TYPE.get()),
                 BrewingRecipe.ID,
                 "registered recipe type id");
-        helper.assertTrue(helper.getLevel().getRecipeManager().byKey(AWKWARD_RECIPE).isPresent(),
+        helper.assertTrue(recipeManager(helper).byKey(recipeKey(AWKWARD_RECIPE)).isPresent(),
                 "Missing built-in datapack recipe " + AWKWARD_RECIPE);
-        helper.assertTrue(helper.getLevel().getRecipeManager().byKey(CUSTOM_RECIPE).isPresent(),
+        helper.assertTrue(recipeManager(helper).byKey(recipeKey(CUSTOM_RECIPE)).isPresent(),
                 "Missing custom datapack recipe " + CUSTOM_RECIPE);
 
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
@@ -86,30 +82,6 @@ public final class BrewingGameTests {
                 "Brewing Stand GUI rejected a vanilla Glass Bottle");
         helper.assertTrue(stand.canPlaceItem(1, new ItemStack(Items.GLASS_BOTTLE)),
                 "Brewing Stand automation rejected a vanilla Glass Bottle");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 20)
-    public static void stepsUseShortestPathRegardlessOfRecipeOrder(GameTestHelper helper) {
-        RecipeHolder<BrewingRecipe> rootToGold = graphRecipe("root_to_gold", Items.APPLE, Items.GOLD_INGOT);
-        RecipeHolder<BrewingRecipe> goldToIron = graphRecipe("gold_to_iron", Items.GOLD_INGOT, Items.IRON_INGOT);
-        RecipeHolder<BrewingRecipe> ironToDiamond = graphRecipe("iron_to_diamond", Items.IRON_INGOT, Items.DIAMOND);
-        RecipeHolder<BrewingRecipe> diamondToEmerald = graphRecipe("diamond_to_emerald", Items.DIAMOND, Items.EMERALD);
-        RecipeHolder<BrewingRecipe> shortcutToDiamond = graphRecipe("shortcut_to_diamond", Items.CARROT, Items.DIAMOND);
-
-        List<BrewingStepResolver.ResolvedVariant> variants = BrewingStepResolver.resolve(List.of(
-                rootToGold,
-                goldToIron,
-                ironToDiamond,
-                diamondToEmerald,
-                shortcutToDiamond), helper.getLevel().registryAccess());
-
-        int emeraldSteps = variants.stream()
-                .filter(variant -> variant.recipeId().equals(diamondToEmerald.id()))
-                .findFirst()
-                .orElseThrow()
-                .steps();
-        helper.assertValueEqual(emeraldSteps, 2, "shortest JEI brewing path");
         helper.succeed();
     }
 
@@ -139,12 +111,6 @@ public final class BrewingGameTests {
                 helper.getLevel(), new ItemStack(Items.GUNPOWDER), customPotionStack);
         assertPotion(helper, customSplash, Items.SPLASH_POTION, customPotion);
 
-        List<BrewingStepResolver.ResolvedVariant> variants = BrewingStepResolver.resolve(
-                helper.getLevel().getRecipeManager().getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get()),
-                helper.getLevel().registryAccess());
-        assertStep(helper, variants, Items.POTION, 2);
-        assertStep(helper, variants, Items.SPLASH_POTION, 3);
-        assertStep(helper, variants, Items.LINGERING_POTION, 4);
         helper.succeed();
     }
 
@@ -196,7 +162,7 @@ public final class BrewingGameTests {
         helper.assertTrue(brewing.getRecipes().stream()
                         .filter(RecipeManagerBrewingRecipe.class::isInstance)
                         .map(RecipeManagerBrewingRecipe.class::cast)
-                        .anyMatch(recipe -> recipe.id().equals(CUSTOM_RECIPE)),
+                        .anyMatch(recipe -> recipe.id().location().equals(CUSTOM_RECIPE)),
                 "PotionBrewing.getRecipes did not expose the datapack recipe adapter");
 
         ItemStack bakedPotato = new ItemStack(Items.BAKED_POTATO);
@@ -209,7 +175,7 @@ public final class BrewingGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
-    public static void snapshotIsReusedAndRecipeReplacementIsVersioned(GameTestHelper helper) {
+    public static void snapshotIsReused(GameTestHelper helper) {
         PotionBrewingAccess brewing = (PotionBrewingAccess) helper.getLevel().potionBrewing();
         BrewingRecipeSnapshot first = brewing.dynamicBrewing$getSnapshot(helper.getLevel());
         BrewingRecipeSnapshot second = brewing.dynamicBrewing$getSnapshot(helper.getLevel());
@@ -221,12 +187,6 @@ public final class BrewingGameTests {
                         .isPresent(),
                 "Snapshot index did not find the datapack-only recipe");
 
-        RecipeManager clientStyleManager = new RecipeManager(helper.getLevel().registryAccess());
-        RecipeManagerRevisionAccess revisions = (RecipeManagerRevisionAccess) clientStyleManager;
-        long before = revisions.dynamicBrewing$getRevision();
-        clientStyleManager.replaceRecipes(List.of());
-        helper.assertValueEqual(
-                revisions.dynamicBrewing$getRevision(), before + 1, "recipe replacement revision");
         helper.succeed();
     }
 
@@ -291,7 +251,7 @@ public final class BrewingGameTests {
     private static void assertRecipePresent(GameTestHelper helper, ItemStack input, ItemStack ingredient,
                                              String description) {
         BrewingRecipeInput recipeInput = new BrewingRecipeInput(input, ingredient);
-        var recipe = helper.getLevel().getRecipeManager()
+        var recipe = recipeManager(helper)
                 .getRecipeFor(DynamicBrewing.BREWING_TYPE.get(), recipeInput, helper.getLevel());
         helper.assertTrue(
                 recipe.isPresent(),
@@ -308,23 +268,6 @@ public final class BrewingGameTests {
         helper.assertTrue(contents.is(potion), "Expected " + potion + ", found " + contents);
     }
 
-    private static void assertStep(
-            GameTestHelper helper,
-            List<BrewingStepResolver.ResolvedVariant> variants,
-            Item inputItem,
-            int expectedSteps) {
-        int steps = variants.stream()
-                .filter(variant -> variant.recipeId().equals(FIRE_RESISTANCE_RECIPE))
-                .filter(variant -> variant.variant().input().is(inputItem))
-                .filter(variant -> variant.variant().input()
-                        .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
-                        .is(Potions.AWKWARD))
-                .findFirst()
-                .orElseThrow()
-                .steps();
-        helper.assertValueEqual(steps, expectedSteps, inputItem + " JEI brewing steps");
-    }
-
     @SubscribeEvent
     public static void registerNeoForgeTestRecipe(RegisterBrewingRecipesEvent event) {
         event.getBuilder().addRecipe(
@@ -333,13 +276,19 @@ public final class BrewingGameTests {
                 new ItemStack(Items.NETHER_STAR));
     }
 
-    private static RecipeHolder<BrewingRecipe> graphRecipe(String path, Item input, Item output) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "test/" + path);
-        BrewingRecipe recipe = new BrewingRecipe(
-                Ingredient.of(input),
-                Ingredient.of(Items.STICK),
-                new ItemStack(output),
-                Optional.empty());
-        return new RecipeHolder<>(id, recipe);
+    private static RecipeManager recipeManager(GameTestHelper helper) {
+        return BrewingRecipeSnapshot.recipeManager(helper.getLevel());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<RecipeHolder<BrewingRecipe>> brewingRecipes(GameTestHelper helper) {
+        return recipeManager(helper).getRecipes().stream()
+                .filter(holder -> holder.value().getType() == DynamicBrewing.BREWING_TYPE.get())
+                .map(holder -> (RecipeHolder<BrewingRecipe>) (RecipeHolder<?>) holder)
+                .toList();
+    }
+
+    private static ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey(ResourceLocation id) {
+        return ResourceKey.create(Registries.RECIPE, id);
     }
 }

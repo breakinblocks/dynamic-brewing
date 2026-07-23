@@ -2,7 +2,7 @@
 
 ## Recipe ownership
 
-Dynamic Brewing owns the collision-safe `dynamic_brewing:brewing` recipe type and replaces brewing-stand transformation lookup. The built-in recipe IDs remain in the `minecraft` namespace so datapacks and KubeJS can replace or remove them normally.
+Dynamic Brewing owns the collision-safe `dynamic_brewing:brewing` recipe type and replaces brewing-stand transformation lookup. The built-in recipe IDs remain in the `minecraft` namespace so datapacks can replace or remove them normally.
 
 Data recipes have priority. When none matches, brewing falls back to `IBrewingRecipe` entries registered through NeoForge's `RegisterBrewingRecipesEvent`. Their input and ingredient predicates are also respected by the brewing-stand menu and automation slots.
 
@@ -22,8 +22,8 @@ Dynamic Brewing hides JEI's independently generated Brewing-category entries and
 
 ## KubeJS
 
-KubeJS support is loaded only when KubeJS is present. `event.brewing.remove(...)` is always restricted to the `dynamic_brewing:brewing` recipe type, even when a broad filter is supplied. The built-in recipe IDs themselves use the `minecraft` namespace, so `{ mod: 'minecraft' }` removes the built-in set.
+KubeJS 2101 requires NeoForge 21.1.199 or newer, while Minecraft 1.21.0 uses NeoForge 21.0.x. KubeJS integration is therefore unavailable on this branch; datapacks provide the supported scripting-independent replacement mechanism.
 
 ## Client and server
 
-Recipe JSON and KubeJS changes are server data. Minecraft synchronizes the resulting recipes to clients, where the same data controls slot validation and JEI display. Install the same Dynamic Brewing version on the client and server.
+Recipe JSON changes are server data. Minecraft synchronizes the resulting recipes to clients, where the same data controls slot validation and JEI display. Install the same Dynamic Brewing version on the client and server.

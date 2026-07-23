@@ -6,12 +6,11 @@ The replacement also applies to runtime consumers of the level's `PotionBrewing`
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.242 or newer
-- JEI 19.39 is optional
-- KubeJS 2101.7.2 is optional
+- Minecraft 1.21
+- NeoForge 21.0.167
+- JEI 19.8.2 is optional
 
-Install Dynamic Brewing like any other NeoForge mod. JEI and KubeJS may be omitted when their integrations are not needed.
+Install Dynamic Brewing like any other NeoForge mod. JEI may be omitted when its integration is not needed. KubeJS 2101 requires NeoForge 21.1.199 or newer and therefore cannot run on Minecraft 1.21.0; use datapacks on this branch.
 
 ## Adding a recipe
 
@@ -37,5 +36,4 @@ Run `/reload` after changing a datapack. Recipes are looked up when a brew compl
 ## Next steps
 
 - Use [datapack recipes](datapack-recipes.md) for portable, declarative content.
-- Use [KubeJS](kubejs.md) for pack-specific additions and removals.
 - Read [compatibility](compatibility.md) before combining Dynamic Brewing with another brewing overhaul.

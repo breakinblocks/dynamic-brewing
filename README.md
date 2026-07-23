@@ -1,6 +1,6 @@
 # Dynamic Brewing
 
-Dynamic Brewing makes brewing stand recipes data-driven on Minecraft 26.1.2 with NeoForge. Vanilla brewing is supplied as normal recipe JSON, datapacks can replace it, and optional KubeJS and JEI integrations expose the recipes used by the server.
+Dynamic Brewing makes brewing stand recipes data-driven on Minecraft 26.2 with NeoForge. Vanilla brewing is supplied as normal recipe JSON, datapacks can replace it, and optional KubeJS and JEI integrations expose the recipes used by the server.
 
 ## Features
 

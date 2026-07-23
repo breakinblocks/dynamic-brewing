@@ -109,8 +109,12 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
-    compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
-    localRuntime "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+    if (kubejs_version) {
+        compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+    }
+    if (kubejs_runtime_available.toBoolean()) {
+        localRuntime "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+    }
 }
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

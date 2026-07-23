@@ -1,5 +1,7 @@
 # JEI integration
 
+> JEI integration is not included on the Minecraft 1.21.2–1.21.3 branch because no compatible JEI artifact was published. The remainder of this page describes the integration available on supported branches.
+
 JEI is optional. When installed, Dynamic Brewing makes JEI's Brewing category mirror the recipes currently loaded as `dynamic_brewing:brewing`.
 
 This means:

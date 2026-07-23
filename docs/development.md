@@ -31,6 +31,6 @@ Before publishing:
 
 1. Run a clean build.
 2. Run all GameTests.
-3. Launch with neither optional mod, with JEI, with KubeJS, and with both.
+3. Launch with and without JEI. Revalidate KubeJS separately once a native Minecraft 26.2 artifact is published.
 4. Inspect the JAR for test classes and fixtures.
 5. Check runtime logs for mixin, recipe-sync, and optional-integration errors.

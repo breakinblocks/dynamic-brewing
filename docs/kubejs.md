@@ -1,6 +1,8 @@
 # KubeJS integration
 
-Dynamic Brewing adds `event.brewing` to KubeJS's `ServerEvents.recipes` event.
+> Runtime support is unavailable and unverified on Minecraft 26.2 because KubeJS had not published a native 26.2 artifact when this branch was prepared. The compatibility source and examples below are retained for revalidation once such an artifact exists; use datapacks in released installations for now.
+
+Once native 26.2 support is available and verified, Dynamic Brewing is intended to add `event.brewing` to KubeJS's `ServerEvents.recipes` event.
 
 ```js
 ServerEvents.recipes(event => {

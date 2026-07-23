@@ -1,10 +1,10 @@
 # Dynamic Brewing
 
-> This branch targets Minecraft 1.21.8. JEI integration is available when JEI
-> is installed. KubeJS did not publish a compatible 1.21.8 build, so KubeJS
+> This branch targets Minecraft 1.21.11. JEI integration is available when JEI
+> is installed. KubeJS did not publish a compatible 1.21.11 build, so KubeJS
 > integration is intentionally unavailable on this branch.
 
-Dynamic Brewing makes brewing stand recipes data-driven on Minecraft 1.21.8 with NeoForge. Vanilla brewing is supplied as normal recipe JSON, datapacks can replace it, and the optional JEI integration exposes the recipes used by the server.
+Dynamic Brewing makes brewing stand recipes data-driven on Minecraft 1.21.11 with NeoForge. Vanilla brewing is supplied as normal recipe JSON, datapacks can replace it, and the optional JEI integration exposes the recipes used by the server.
 
 ## Features
 

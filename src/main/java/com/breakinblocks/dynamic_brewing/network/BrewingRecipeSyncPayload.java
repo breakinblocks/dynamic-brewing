@@ -10,12 +10,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public record BrewingRecipeSyncPayload(List<RecipeHolder<BrewingRecipe>> recipes) implements CustomPacketPayload {
     public static final Type<BrewingRecipeSyncPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing_recipes"));
+            Identifier.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing_recipes"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BrewingRecipeSyncPayload> STREAM_CODEC = StreamCodec.of(
             BrewingRecipeSyncPayload::encode,
             BrewingRecipeSyncPayload::decode);
@@ -32,7 +32,7 @@ public record BrewingRecipeSyncPayload(List<RecipeHolder<BrewingRecipe>> recipes
     private static void encode(RegistryFriendlyByteBuf buffer, BrewingRecipeSyncPayload payload) {
         buffer.writeVarInt(payload.recipes.size());
         for (RecipeHolder<BrewingRecipe> holder : payload.recipes) {
-            ResourceLocation.STREAM_CODEC.encode(buffer, holder.id().location());
+            Identifier.STREAM_CODEC.encode(buffer, holder.id().identifier());
             BrewingRecipeSerializer.STREAM_CODEC.encode(buffer, holder.value());
         }
     }
@@ -42,7 +42,7 @@ public record BrewingRecipeSyncPayload(List<RecipeHolder<BrewingRecipe>> recipes
         List<RecipeHolder<BrewingRecipe>> recipes = new ArrayList<>(size);
         for (int index = 0; index < size; index++) {
             ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> id =
-                    ResourceKey.create(Registries.RECIPE, ResourceLocation.STREAM_CODEC.decode(buffer));
+                    ResourceKey.create(Registries.RECIPE, Identifier.STREAM_CODEC.decode(buffer));
             recipes.add(new RecipeHolder<>(id, BrewingRecipeSerializer.STREAM_CODEC.decode(buffer)));
         }
         return new BrewingRecipeSyncPayload(recipes);

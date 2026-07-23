@@ -21,7 +21,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.BrewingStandMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
@@ -47,10 +47,10 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 @EventBusSubscriber(modid = DynamicBrewing.MOD_ID)
 public final class BrewingGameTests {
     private static final BlockPos STAND_POS = new BlockPos(1, 1, 1);
-    private static final ResourceLocation AWKWARD_RECIPE =
-            ResourceLocation.withDefaultNamespace("brewing/base/awkward");
-    private static final ResourceLocation CUSTOM_RECIPE =
-            ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing/apples/apple_to_diamond");
+    private static final Identifier AWKWARD_RECIPE =
+            Identifier.withDefaultNamespace("brewing/base/awkward");
+    private static final Identifier CUSTOM_RECIPE =
+            Identifier.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing/apples/apple_to_diamond");
 
     private BrewingGameTests() {}
 
@@ -86,7 +86,7 @@ public final class BrewingGameTests {
                 String name,
                 int maxTicks,
                 Consumer<GameTestHelper> function) {
-            ResourceLocation id = id(name);
+            Identifier id = id(name);
             TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(
                     environment, id("empty"), maxTicks, 0, true, Rotation.NONE);
             event.registerTest(id, new FunctionGameTestInstance(BuiltinTestFunctions.ALWAYS_PASS, data) {
@@ -200,7 +200,7 @@ public final class BrewingGameTests {
         assertTrue(helper, brewing.getRecipes().stream()
                         .filter(RecipeManagerBrewingRecipe.class::isInstance)
                         .map(RecipeManagerBrewingRecipe.class::cast)
-                        .anyMatch(recipe -> recipe.id().location().equals(CUSTOM_RECIPE)),
+                        .anyMatch(recipe -> recipe.id().identifier().equals(CUSTOM_RECIPE)),
                 "PotionBrewing.getRecipes did not expose the datapack recipe adapter");
 
         ItemStack bakedPotato = new ItemStack(Items.BAKED_POTATO);
@@ -318,12 +318,12 @@ public final class BrewingGameTests {
                 .toList();
     }
 
-    private static ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey(ResourceLocation id) {
+    private static ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey(Identifier id) {
         return ResourceKey.create(Registries.RECIPE, id);
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, path);
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(DynamicBrewing.MOD_ID, path);
     }
 
     private static void assertTrue(GameTestHelper helper, boolean condition, String message) {

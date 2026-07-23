@@ -4,7 +4,7 @@ import com.breakinblocks.dynamic_brewing.DynamicBrewing;
 import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -17,8 +17,8 @@ import net.minecraft.world.level.Level;
 
 public record BrewingRecipe(Ingredient input, Ingredient ingredient, BrewingResult result, Optional<Integer> steps)
         implements Recipe<BrewingRecipeInput> {
-    public static final ResourceLocation ID =
-            ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing");
+    public static final Identifier ID =
+            Identifier.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing");
 
     public BrewingRecipe(Ingredient input, Ingredient ingredient, ItemStack result, Optional<Integer> steps) {
         this(input, ingredient, new BrewingResult.StackOutput(result), steps);

@@ -1,9 +1,9 @@
 package com.breakinblocks.dynamic_brewing.compat.jei;
 
 import com.breakinblocks.dynamic_brewing.DynamicBrewing;
+import com.breakinblocks.dynamic_brewing.network.ClientBrewingRecipeCache;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipe;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import mezz.jei.api.IModPlugin;
@@ -13,6 +13,8 @@ import mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -23,6 +25,7 @@ public final class DynamicBrewingJeiPlugin implements IModPlugin {
             ResourceLocation.fromNamespaceAndPath(DynamicBrewing.MOD_ID, "brewing");
 
     private final List<IJeiBrewingRecipe> visibleRecipes = new ArrayList<>();
+    private IJeiRuntime runtime;
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -36,15 +39,25 @@ public final class DynamicBrewingJeiPlugin implements IModPlugin {
             return;
         }
 
-        List<RecipeHolder<BrewingRecipe>> loadedRecipes =
-                level.getRecipeManager().getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get());
-        List<RecipeHolder<BrewingRecipe>> displayRecipes = new ArrayList<>(loadedRecipes);
+        rebuildVisibleRecipes();
+        registration.addRecipes(RecipeTypes.BREWING, visibleRecipes);
+    }
+
+    private void rebuildVisibleRecipes() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            visibleRecipes.clear();
+            return;
+        }
+
+        List<RecipeHolder<BrewingRecipe>> displayRecipes =
+                new ArrayList<>(ClientBrewingRecipeCache.recipes());
         int neoForgeIndex = 0;
         for (var recipe : level.potionBrewing().getRecipes()) {
             if (recipe instanceof net.neoforged.neoforge.common.brewing.BrewingRecipe simpleRecipe) {
                 ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
                         DynamicBrewing.MOD_ID, "jei/neoforge/" + neoForgeIndex++);
-                displayRecipes.add(new RecipeHolder<>(id, new BrewingRecipe(
+                displayRecipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), new BrewingRecipe(
                         simpleRecipe.getInput(),
                         simpleRecipe.getIngredient(),
                         simpleRecipe.getOutput(),
@@ -58,7 +71,10 @@ public final class DynamicBrewingJeiPlugin implements IModPlugin {
         visibleRecipes.clear();
         for (BrewingStepResolver.ResolvedVariant resolved : variants) {
             BrewingRecipe recipe = resolved.recipe();
-            List<ItemStack> ingredients = nonEmptyStacks(recipe.ingredient().getItems());
+            List<ItemStack> ingredients = recipe.ingredient().items()
+                    .map(ItemStack::new)
+                    .filter(stack -> !stack.isEmpty())
+                    .toList();
             ItemStack input = resolved.variant().input();
             ItemStack output = resolved.variant().output();
 
@@ -74,12 +90,30 @@ public final class DynamicBrewingJeiPlugin implements IModPlugin {
                     jeiUid(resolved.recipeId(), resolved.variantIndex())));
         }
 
-        registration.addRecipes(RecipeTypes.BREWING, visibleRecipes);
     }
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
-        var recipeManager = jeiRuntime.getRecipeManager();
+        runtime = jeiRuntime;
+        ClientBrewingRecipeCache.setReloadListener(this::recipesReloaded);
+        updateVisibility();
+    }
+
+    private void recipesReloaded() {
+        if (runtime == null || Minecraft.getInstance().level == null) {
+            return;
+        }
+
+        List<IJeiBrewingRecipe> previousRecipes = List.copyOf(visibleRecipes);
+        rebuildVisibleRecipes();
+        var recipeManager = runtime.getRecipeManager();
+        recipeManager.hideRecipes(RecipeTypes.BREWING, previousRecipes);
+        recipeManager.addRecipes(RecipeTypes.BREWING, visibleRecipes);
+        updateVisibility();
+    }
+
+    private void updateVisibility() {
+        var recipeManager = runtime.getRecipeManager();
         List<IJeiBrewingRecipe> allBrewingRecipes = recipeManager
                 .createRecipeLookup(RecipeTypes.BREWING)
                 .includeHidden()
@@ -88,13 +122,6 @@ public final class DynamicBrewingJeiPlugin implements IModPlugin {
 
         recipeManager.hideRecipes(RecipeTypes.BREWING, allBrewingRecipes);
         recipeManager.unhideRecipes(RecipeTypes.BREWING, visibleRecipes);
-    }
-
-    private static List<ItemStack> nonEmptyStacks(ItemStack[] stacks) {
-        return Arrays.stream(stacks)
-                .filter(stack -> !stack.isEmpty())
-                .map(ItemStack::copy)
-                .toList();
     }
 
     private static ResourceLocation jeiUid(ResourceLocation recipeId, int variantIndex) {

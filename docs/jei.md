@@ -4,7 +4,7 @@ JEI is optional. When installed, Dynamic Brewing makes JEI's Brewing category mi
 
 This means:
 
-- datapack and KubeJS recipes appear after recipe reload;
+- datapack recipes appear after recipe reload;
 - removed recipes disappear;
 - component-aware stacks retain their components;
 - non-potion items can be displayed in the Brewing category;
@@ -18,6 +18,6 @@ Custom ingredient types must expose representative item stacks to JEI. A recipe 
 
 Dynamic Brewing calculates the shortest path through the concrete loaded recipe graph. Inputs not produced by another brewing recipe are roots at step 0, and each brewing operation adds one step. Water Potion → Awkward Potion is therefore step 1, as is a standalone Apple → Diamond recipe. Regular, splash, and lingering variants are resolved separately, so container conversions contribute to the displayed path length.
 
-Disconnected cycles display `?` unless one recipe supplies an explicit `steps` value. Datapack recipes use the optional `steps` field, while KubeJS recipes use `.steps(number)`. The override changes JEI presentation only.
+Disconnected cycles display `?` unless one recipe supplies an explicit `steps` value. Datapack recipes use the optional `steps` field. The override changes JEI presentation only.
 
-Restart the client after first installing JEI or Dynamic Brewing. Later datapack and KubeJS changes can be applied with `/reload`.
+Restart the client after first installing JEI or Dynamic Brewing. Later datapack changes can be applied with `/reload`.

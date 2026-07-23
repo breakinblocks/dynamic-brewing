@@ -1,7 +1,7 @@
 {
   "type": "dynamic_brewing:brewing",
-  "input": { "item": "minecraft:splash_potion" },
-  "ingredient": { "item": "minecraft:dragon_breath" },
+  "input": "minecraft:splash_potion",
+  "ingredient": "minecraft:dragon_breath",
   "result": {
     "type": "dynamic_brewing:potion_container",
     "item": "minecraft:lingering_potion"

@@ -3,8 +3,7 @@
 ## Using the mod
 
 - [Getting started](getting-started.md): requirements, installation, and the first recipe
-- [Datapack recipes](datapack-recipes.md): JSON format, components, tags, conflicts, and JEI steps
-- [JEI integration](jei.md): displayed recipes and brewing-step calculation
+- [Datapack recipes](datapack-recipes.md): JSON format, components, tags, and conflicts
 - [Compatibility](compatibility.md): recipe ownership and integration behavior
 - [Troubleshooting](troubleshooting.md): common errors and diagnostics
 

@@ -2,13 +2,11 @@ package com.breakinblocks.dynamic_brewing;
 
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipe;
 import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipeSerializer;
-import com.breakinblocks.dynamic_brewing.network.BrewingRecipeSync;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -29,7 +27,5 @@ public final class DynamicBrewing {
     public DynamicBrewing(IEventBus modBus) {
         RECIPE_TYPES.register(modBus);
         RECIPE_SERIALIZERS.register(modBus);
-        modBus.addListener(BrewingRecipeSync::registerPayloads);
-        NeoForge.EVENT_BUS.addListener(BrewingRecipeSync::syncRecipes);
     }
 }

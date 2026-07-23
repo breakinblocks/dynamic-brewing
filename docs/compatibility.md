@@ -18,7 +18,7 @@ Server datapack reloads replace the recipe manager, while client recipe synchron
 
 ## JEI
 
-JEI integration is available on this branch and mirrors the authoritative server recipe snapshot.
+Dynamic Brewing synchronizes its server recipe snapshot to clients, hides JEI's independently generated Brewing-category entries, and publishes the authoritative server recipes. Standard NeoForge `BrewingRecipe` registrations are adapted and included as well. An opaque custom `IBrewingRecipe` implementation remains usable by stands and machines, but cannot be displayed automatically unless its author supplies a JEI recipe because it exposes predicates rather than representative stacks.
 
 ## KubeJS
 
@@ -26,4 +26,4 @@ KubeJS does not publish a Minecraft 1.21.8 build. KubeJS integration is therefor
 
 ## Client and server
 
-Recipe JSON changes are server data. Install the same Dynamic Brewing version on the client and server.
+Recipe JSON changes are server data. Dynamic Brewing synchronizes its brewing recipe snapshot to clients for JEI display. Install the same Dynamic Brewing version on the client and server.

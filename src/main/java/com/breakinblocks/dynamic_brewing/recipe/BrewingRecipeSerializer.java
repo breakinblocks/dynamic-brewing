@@ -12,8 +12,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public final class BrewingRecipeSerializer implements RecipeSerializer<BrewingRecipe> {
     private static final MapCodec<BrewingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(BrewingRecipe::input),
-            Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(BrewingRecipe::ingredient),
+            Ingredient.CODEC.fieldOf("input").forGetter(BrewingRecipe::input),
+            Ingredient.CODEC.fieldOf("ingredient").forGetter(BrewingRecipe::ingredient),
             BrewingResult.CODEC.fieldOf("result").forGetter(BrewingRecipe::result),
             Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("steps").forGetter(BrewingRecipe::steps)
     ).apply(instance, BrewingRecipe::new));

@@ -8,9 +8,6 @@
     "RecipeManagerMixin",
     "ServerLevelBrewingContextMixin"
   ],
-  "client": [
-    "client.ClientLevelBrewingContextMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   },

@@ -51,7 +51,7 @@ public final class BrewingStepResolver {
         for (RecipeHolder<BrewingRecipe> holder : recipes) {
             List<BrewingRecipe.DisplayVariant> displays = holder.value().displayVariants(registries);
             for (int index = 0; index < displays.size(); index++) {
-                variants.add(new MutableVariant(holder.id(), holder.value(), displays.get(index), index));
+                variants.add(new MutableVariant(holder.id().location(), holder.value(), displays.get(index), index));
             }
         }
         return variants;

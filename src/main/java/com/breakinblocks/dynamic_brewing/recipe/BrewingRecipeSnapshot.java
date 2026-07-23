@@ -3,7 +3,6 @@ package com.breakinblocks.dynamic_brewing.recipe;
 import com.breakinblocks.dynamic_brewing.DynamicBrewing;
 import com.breakinblocks.dynamic_brewing.RecipeManagerRevisionAccess;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -57,11 +56,13 @@ public final class BrewingRecipeSnapshot {
     }
 
     public static BrewingRecipeSnapshot create(Level level, List<IBrewingRecipe> neoForgeRecipes) {
-        RecipeManager recipeManager = level.getRecipeManager();
+        RecipeManager recipeManager = recipeManager(level);
         while (true) {
             long revision = revision(recipeManager);
-            List<RecipeHolder<BrewingRecipe>> recipes =
-                    recipeManager.getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get());
+            List<RecipeHolder<BrewingRecipe>> recipes = recipeManager.getRecipes().stream()
+                    .filter(holder -> holder.value().getType() == DynamicBrewing.BREWING_TYPE.get())
+                    .map(BrewingRecipeSnapshot::cast)
+                    .toList();
             if (revision == revision(recipeManager)) {
                 return new BrewingRecipeSnapshot(
                         level, recipeManager, revision, recipes, neoForgeRecipes);
@@ -153,6 +154,18 @@ public final class BrewingRecipeSnapshot {
                 : 0;
     }
 
+    public static RecipeManager recipeManager(Level level) {
+        if (level.recipeAccess() instanceof RecipeManager recipeManager) {
+            return recipeManager;
+        }
+        throw new IllegalStateException("Dynamic brewing recipes are only available from a server recipe manager");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static RecipeHolder<BrewingRecipe> cast(RecipeHolder<?> holder) {
+        return (RecipeHolder<BrewingRecipe>) holder;
+    }
+
     private static boolean producesPotion(BrewingResult result, Holder<Potion> potion) {
         if (result instanceof BrewingResult.PotionOutput output) {
             return samePotion(output.potion(), potion);
@@ -167,27 +180,22 @@ public final class BrewingRecipeSnapshot {
         return false;
     }
 
-    private static boolean changesContainer(BrewingResult result, ItemStack[] inputs) {
+    private static boolean changesContainer(BrewingResult result, List<Holder<Item>> inputs) {
         if (result instanceof BrewingResult.ContainerOutput) {
             return true;
         }
         if (result instanceof BrewingResult.StackOutput output) {
-            return Arrays.stream(inputs)
-                    .filter(input -> !input.isEmpty())
-                    .anyMatch(input -> !output.stack().is(input.getItem()));
+            return inputs.stream().anyMatch(input -> !output.stack().is(input));
         }
         return false;
     }
 
-    private static boolean changesPotion(BrewingResult result, ItemStack[] inputs) {
+    private static boolean changesPotion(BrewingResult result, List<Holder<Item>> inputs) {
         if (result instanceof BrewingResult.PotionOutput) {
             return true;
         }
         if (result instanceof BrewingResult.StackOutput output) {
-            return Arrays.stream(inputs)
-                    .filter(input -> !input.isEmpty())
-                    .anyMatch(input -> output.stack().is(input.getItem())
-                            && !ItemStack.isSameItemSameComponents(output.stack(), input));
+            return inputs.stream().anyMatch(input -> output.stack().is(input));
         }
         return false;
     }
@@ -206,9 +214,9 @@ public final class BrewingRecipeSnapshot {
             this(
                     holder,
                     BrewingRecipeSnapshot.changesContainer(
-                            holder.value().result(), holder.value().input().getItems()),
+                            holder.value().result(), holder.value().input().items()),
                     BrewingRecipeSnapshot.changesPotion(
-                            holder.value().result(), holder.value().input().getItems()));
+                            holder.value().result(), holder.value().input().items()));
         }
 
         private BrewingRecipe recipe() {
@@ -221,16 +229,17 @@ public final class BrewingRecipeSnapshot {
             Map<Item, List<Entry>> entriesByItem = new IdentityHashMap<>();
             boolean indexed = true;
             for (Entry entry : entries) {
-                ItemStack[] matchingStacks = ingredient.apply(entry).getItems();
-                if (matchingStacks.length == 0) {
+                List<Holder<Item>> matchingItems = ingredient.apply(entry).items();
+                if (matchingItems.isEmpty()) {
                     indexed = false;
                     continue;
                 }
 
                 var indexedItems = Collections.newSetFromMap(new IdentityHashMap<Item, Boolean>());
-                for (ItemStack stack : matchingStacks) {
-                    if (!stack.isEmpty() && indexedItems.add(stack.getItem())) {
-                        entriesByItem.computeIfAbsent(stack.getItem(), ignored -> new ArrayList<>()).add(entry);
+                for (Holder<Item> holder : matchingItems) {
+                    Item item = holder.value();
+                    if (indexedItems.add(item)) {
+                        entriesByItem.computeIfAbsent(item, ignored -> new ArrayList<>()).add(entry);
                     }
                 }
             }

@@ -41,7 +41,6 @@ repositories {
 
 sourceSets.main.java.exclude 'com/breakinblocks/dynamic_brewing/compat/kubejs/**'
 sourceSets.main.java.exclude 'com/breakinblocks/dynamic_brewing/mixin/kubejs/**'
-
 sourceSets {
     gameTest {
         compileClasspath += sourceSets.main.output

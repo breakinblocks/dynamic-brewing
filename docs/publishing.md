@@ -39,7 +39,7 @@ Run the complete release task:
 ./gradlew publishMods
 ```
 
-The task validates the CurseForge project identity and `metadata/changelogs/<mod_version>.md` before uploading. The CurseForge file is marked as required on both client and server. When `MAVEN_USER` is present, `publishMods` also runs `publishMavenJavaPublicationToBreakInBlocksRepository`.
+The task validates the CurseForge project identity and `metadata/changelogs/<mod_version>.md` before uploading. The CurseForge file is marked as required on both client and server, while JEI is declared as an optional relation. When `MAVEN_USER` is present, `publishMods` also runs `publishMavenJavaPublicationToBreakInBlocksRepository`.
 
 To publish only the Maven artifact:
 

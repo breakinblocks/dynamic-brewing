@@ -17,7 +17,7 @@
 - `input` is an item ingredient for one of the three bottle slots.
 - `ingredient` is an item ingredient for the top brewing ingredient slot.
 - `result` is a static item stack or one of Dynamic Brewing's input-aware result types.
-- `steps` is optional cross-version display metadata. It has no runtime effect on this branch.
+- `steps` is an optional non-negative JEI display override. When omitted, the shortest recipe path is inferred.
 
 Both inputs use Minecraft's `Ingredient` codec, so item tags and NeoForge custom ingredient types are supported.
 
@@ -86,7 +86,7 @@ Both dynamic outputs intentionally follow vanilla transformation behavior: they 
 
 The result stack is copied when brewed, so its components are preserved.
 
-## Optional display step metadata
+## Optional JEI step override
 
 ```json
 {
@@ -98,7 +98,7 @@ The result stack is copied when brewed, so its components are preserved.
 }
 ```
 
-The field does not change brewing time or gameplay behavior. It is retained for datapack portability to Dynamic Brewing versions with recipe-viewer integration.
+The field affects JEI presentation only. It does not change brewing time or gameplay behavior.
 
 An explicit value also establishes the displayed distance of that recipe's output, so recipes further down the same chain can be inferred from it.
 

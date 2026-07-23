@@ -20,6 +20,10 @@ Hot reload cannot introduce a newly compiled Java class into an already running 
 
 Use Minecraft's data component syntax to inspect and reproduce the exact stack representation.
 
+## JEI still shows stale recipes
+
+Run `/reload` and reopen the JEI recipe view. If JEI itself or the integration was just installed, restart the client once so JEI can discover its plugins.
+
 ## A clean build cannot delete `build/`
 
 A running Minecraft or Gradle process may have NeoForge artifacts open. Stop the client and try the clean build again.

@@ -57,7 +57,7 @@ public sealed interface BrewingResult
     ItemStack preview();
 
     default List<ItemStack> displayInputs(Ingredient input, HolderLookup.Provider registries) {
-        return input.items().stream()
+        return input.items()
                 .map(holder -> new ItemStack(holder.value()))
                 .toList();
     }
@@ -131,7 +131,7 @@ public sealed interface BrewingResult
 
         @Override
         public List<ItemStack> displayInputs(Ingredient input, HolderLookup.Provider registries) {
-            List<Item> inputItems = input.items().stream()
+            List<Item> inputItems = input.items()
                     .map(Holder::value)
                     .distinct()
                     .toList();

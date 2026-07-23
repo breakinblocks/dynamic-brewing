@@ -14,7 +14,6 @@ Dynamic Brewing makes brewing stand recipes data-driven on Minecraft 1.21.9 with
 - indexed brewing lookups rebuilt automatically after server reloads and client recipe sync
 - component-aware inputs and full `ItemStack` outputs
 - datapack reload support
-- `event.brewing.add(...)` and `event.brewing.remove(...)` for KubeJS
 - JEI displays the loaded recipe set and its shortest brewing paths
 
 ## Documentation
@@ -22,7 +21,6 @@ Dynamic Brewing makes brewing stand recipes data-driven on Minecraft 1.21.9 with
 - [Documentation index](docs/README.md)
 - [Getting started](docs/getting-started.md)
 - [Datapack recipes](docs/datapack-recipes.md)
-- [KubeJS integration](docs/kubejs.md)
 - [JEI integration](docs/jei.md)
 - [Compatibility](docs/compatibility.md)
 - [Development](docs/development.md)

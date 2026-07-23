@@ -22,7 +22,7 @@ Dynamic Brewing synchronizes its server recipe snapshot to clients, hides JEI's 
 
 ## KubeJS
 
-KubeJS does not publish a Minecraft 1.21.4 build. KubeJS integration is therefore unavailable on this branch; datapacks provide the supported scripting-independent replacement mechanism.
+KubeJS does not publish a Minecraft 1.21.9 build. KubeJS integration is therefore unavailable on this branch; datapacks provide the supported scripting-independent replacement mechanism.
 
 ## Client and server
 

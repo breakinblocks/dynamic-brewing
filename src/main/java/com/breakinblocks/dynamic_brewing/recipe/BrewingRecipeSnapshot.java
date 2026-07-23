@@ -214,9 +214,9 @@ public final class BrewingRecipeSnapshot {
             this(
                     holder,
                     BrewingRecipeSnapshot.changesContainer(
-                            holder.value().result(), holder.value().input().items()),
+                            holder.value().result(), holder.value().input().items().toList()),
                     BrewingRecipeSnapshot.changesPotion(
-                            holder.value().result(), holder.value().input().items()));
+                            holder.value().result(), holder.value().input().items().toList()));
         }
 
         private BrewingRecipe recipe() {
@@ -229,7 +229,7 @@ public final class BrewingRecipeSnapshot {
             Map<Item, List<Entry>> entriesByItem = new IdentityHashMap<>();
             boolean indexed = true;
             for (Entry entry : entries) {
-                List<Holder<Item>> matchingItems = ingredient.apply(entry).items();
+                List<Holder<Item>> matchingItems = ingredient.apply(entry).items().toList();
                 if (matchingItems.isEmpty()) {
                     indexed = false;
                     continue;

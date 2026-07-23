@@ -1,7 +1,7 @@
 {
   "type": "dynamic_brewing:brewing",
   "input": {
-    "type": "neoforge:components",
+    "neoforge:ingredient_type": "neoforge:components",
     "items": [
       "minecraft:potion",
       "minecraft:splash_potion",
@@ -11,9 +11,7 @@
       "minecraft:potion_contents": "minecraft:water"
     }
   },
-  "ingredient": {
-    "item": "minecraft:blaze_powder"
-  },
+  "ingredient": "minecraft:blaze_powder",
   "result": {
     "type": "dynamic_brewing:potion",
     "potion": "minecraft:mundane"

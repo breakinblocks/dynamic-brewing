@@ -4,7 +4,8 @@ import com.breakinblocks.dynamic_brewing.recipe.BrewingRecipe;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -105,7 +106,7 @@ public final class BrewingStepResolver {
     }
 
     public record ResolvedVariant(
-            ResourceLocation recipeId,
+            ResourceKey<Recipe<?>> recipeId,
             BrewingRecipe recipe,
             BrewingRecipe.DisplayVariant variant,
             int variantIndex,
@@ -114,14 +115,14 @@ public final class BrewingStepResolver {
     private record KnownStack(ItemStack stack, int steps) {}
 
     private static final class MutableVariant {
-        private final ResourceLocation recipeId;
+        private final ResourceKey<Recipe<?>> recipeId;
         private final BrewingRecipe recipe;
         private final BrewingRecipe.DisplayVariant variant;
         private final int variantIndex;
         private int steps = UNKNOWN;
 
         private MutableVariant(
-                ResourceLocation recipeId,
+                ResourceKey<Recipe<?>> recipeId,
                 BrewingRecipe recipe,
                 BrewingRecipe.DisplayVariant variant,
                 int variantIndex) {
@@ -131,7 +132,7 @@ public final class BrewingStepResolver {
             this.variantIndex = variantIndex;
         }
 
-        private ResourceLocation recipeId() {
+        private ResourceKey<Recipe<?>> recipeId() {
             return recipeId;
         }
 

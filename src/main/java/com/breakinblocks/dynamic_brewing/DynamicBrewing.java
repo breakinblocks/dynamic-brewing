@@ -22,10 +22,20 @@ public final class DynamicBrewing {
     public static final DeferredHolder<RecipeType<?>, RecipeType<BrewingRecipe>> BREWING_TYPE =
             RECIPE_TYPES.register("brewing", () -> RecipeType.simple(BrewingRecipe.ID));
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BrewingRecipe>> BREWING_SERIALIZER =
-            RECIPE_SERIALIZERS.register("brewing", BrewingRecipeSerializer::new);
+            RECIPE_SERIALIZERS.register("brewing", () -> BrewingRecipeSerializer.INSTANCE);
 
     public DynamicBrewing(IEventBus modBus) {
         RECIPE_TYPES.register(modBus);
         RECIPE_SERIALIZERS.register(modBus);
+        registerGameTestsWhenPresent(modBus);
+    }
+
+    private static void registerGameTestsWhenPresent(IEventBus modBus) {
+        try {
+            modBus.register(Class.forName(
+                    "com.breakinblocks.dynamic_brewing.gametest.BrewingGameTestRegistration"));
+        } catch (ClassNotFoundException ignored) {
+            // The game-test source set is intentionally absent from production jars.
+        }
     }
 }

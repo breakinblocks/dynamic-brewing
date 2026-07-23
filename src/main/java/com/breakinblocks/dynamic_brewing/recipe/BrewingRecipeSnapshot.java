@@ -1,6 +1,7 @@
 package com.breakinblocks.dynamic_brewing.recipe;
 
 import com.breakinblocks.dynamic_brewing.DynamicBrewing;
+import com.breakinblocks.dynamic_brewing.ClientBrewingRecipes;
 import com.breakinblocks.dynamic_brewing.RecipeManagerRevisionAccess;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 /** Immutable, indexed view of the brewing recipes loaded by a recipe manager. */
 public final class BrewingRecipeSnapshot {
     private final RecipeManager recipeManager;
+    private final boolean client;
     private final long revision;
     private final List<Entry> entries;
     private final Index inputs;
@@ -39,6 +41,7 @@ public final class BrewingRecipeSnapshot {
             List<RecipeHolder<BrewingRecipe>> recipes,
             List<IBrewingRecipe> neoForgeRecipes) {
         this.recipeManager = recipeManager;
+        this.client = recipeManager == null;
         this.revision = revision;
         this.entries = recipes.stream().map(Entry::new).toList();
         this.inputs = Index.create(entries, entry -> entry.recipe().input());
@@ -53,15 +56,19 @@ public final class BrewingRecipeSnapshot {
     }
 
     public static BrewingRecipeSnapshot create(Level level) {
-        return create(level, List.of());
+        if (level.recipeAccess() instanceof RecipeManager) {
+            return create(level, List.of());
+        }
+        return new BrewingRecipeSnapshot(level, null, ClientBrewingRecipes.revision(),
+                ClientBrewingRecipes.recipes(), List.of());
     }
 
     public static BrewingRecipeSnapshot create(Level level, List<IBrewingRecipe> neoForgeRecipes) {
-        RecipeManager recipeManager = level.getRecipeManager();
+        RecipeManager recipeManager = recipeManager(level);
         while (true) {
             long revision = revision(recipeManager);
             List<RecipeHolder<BrewingRecipe>> recipes =
-                    recipeManager.getAllRecipesFor(DynamicBrewing.BREWING_TYPE.get());
+                    List.copyOf(recipeManager.recipeMap().byType(DynamicBrewing.BREWING_TYPE.get()));
             if (revision == revision(recipeManager)) {
                 return new BrewingRecipeSnapshot(
                         level, recipeManager, revision, recipes, neoForgeRecipes);
@@ -71,6 +78,12 @@ public final class BrewingRecipeSnapshot {
 
     public boolean isCurrent(RecipeManager recipeManager) {
         return this.recipeManager == recipeManager && revision == revision(recipeManager);
+    }
+
+    public boolean isCurrent(Level level) {
+        return client
+                ? revision == ClientBrewingRecipes.revision()
+                : level.recipeAccess() instanceof RecipeManager manager && isCurrent(manager);
     }
 
     public Optional<RecipeHolder<BrewingRecipe>> find(
@@ -153,6 +166,13 @@ public final class BrewingRecipeSnapshot {
                 : 0;
     }
 
+    public static RecipeManager recipeManager(Level level) {
+        if (level.recipeAccess() instanceof RecipeManager manager) {
+            return manager;
+        }
+        throw new IllegalStateException("Dynamic Brewing recipes require a server RecipeManager");
+    }
+
     private static boolean producesPotion(BrewingResult result, Holder<Potion> potion) {
         if (result instanceof BrewingResult.PotionOutput output) {
             return samePotion(output.potion(), potion);
@@ -206,9 +226,9 @@ public final class BrewingRecipeSnapshot {
             this(
                     holder,
                     BrewingRecipeSnapshot.changesContainer(
-                            holder.value().result(), holder.value().input().getItems()),
+                            holder.value().result(), matchingStacks(holder.value().input())),
                     BrewingRecipeSnapshot.changesPotion(
-                            holder.value().result(), holder.value().input().getItems()));
+                            holder.value().result(), matchingStacks(holder.value().input())));
         }
 
         private BrewingRecipe recipe() {
@@ -221,7 +241,7 @@ public final class BrewingRecipeSnapshot {
             Map<Item, List<Entry>> entriesByItem = new IdentityHashMap<>();
             boolean indexed = true;
             for (Entry entry : entries) {
-                ItemStack[] matchingStacks = ingredient.apply(entry).getItems();
+                ItemStack[] matchingStacks = BrewingRecipeSnapshot.matchingStacks(ingredient.apply(entry));
                 if (matchingStacks.length == 0) {
                     indexed = false;
                     continue;
@@ -241,5 +261,9 @@ public final class BrewingRecipeSnapshot {
         private List<Entry> forStack(ItemStack stack) {
             return indexed ? entriesByItem.getOrDefault(stack.getItem(), List.of()) : allEntries;
         }
+    }
+
+    private static ItemStack[] matchingStacks(Ingredient ingredient) {
+        return ingredient.items().map(holder -> new ItemStack(holder.value())).toArray(ItemStack[]::new);
     }
 }

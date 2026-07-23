@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class KubeJsMixinPlugin implements IMixinConfigPlugin {
     @Override
+    @SuppressWarnings("removal")
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         return LoadingModList.get().getModFileById("kubejs") != null;
     }

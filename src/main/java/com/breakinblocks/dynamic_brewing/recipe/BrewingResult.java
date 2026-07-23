@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -16,26 +15,31 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
 /** Produces a brewing result from the matched container input. */
 public sealed interface BrewingResult
         permits BrewingResult.StackOutput, BrewingResult.DynamicOutput {
-    Codec<BrewingResult> CODEC = Codec.either(DynamicOutput.CODEC, ItemStack.STRICT_CODEC)
+    Codec<BrewingResult> CODEC = Codec.either(
+                    DynamicOutput.CODEC,
+                    ItemStackTemplate.CODEC)
             .xmap(
                     either -> either.map(result -> result, StackOutput::new),
                     result -> result instanceof StackOutput stack
-                            ? Either.right(stack.stack())
+                            ? Either.right(stack.template())
                             : Either.left((DynamicOutput) result));
 
     StreamCodec<RegistryFriendlyByteBuf, BrewingResult> STREAM_CODEC = StreamCodec.of(
             (buffer, result) -> {
                 if (result instanceof StackOutput stack) {
                     buffer.writeByte(0);
-                    ItemStack.STREAM_CODEC.encode(buffer, stack.stack());
+                    ItemStackTemplate.STREAM_CODEC.encode(buffer, stack.template());
                 } else if (result instanceof PotionOutput potion) {
                     buffer.writeByte(1);
                     Potion.STREAM_CODEC.encode(buffer, potion.potion());
@@ -47,7 +51,7 @@ public sealed interface BrewingResult
                 }
             },
             buffer -> switch (buffer.readUnsignedByte()) {
-                case 0 -> new StackOutput(ItemStack.STREAM_CODEC.decode(buffer));
+                case 0 -> new StackOutput(ItemStackTemplate.STREAM_CODEC.decode(buffer));
                 case 1 -> new PotionOutput(Potion.STREAM_CODEC.decode(buffer));
                 case 2 -> new ContainerOutput(ItemStack.STREAM_CODEC.decode(buffer).getItem());
                 default -> throw new IllegalArgumentException("Unknown brewing result type in recipe payload");
@@ -58,25 +62,32 @@ public sealed interface BrewingResult
     ItemStack preview();
 
     default List<ItemStack> displayInputs(Ingredient input, HolderLookup.Provider registries) {
-        return Arrays.stream(input.getItems())
+        ContextMap context = new ContextMap.Builder()
+                .withParameter(SlotDisplayContext.REGISTRIES, registries)
+                .create(SlotDisplayContext.CONTEXT);
+        return input.display().resolveForStacks(context).stream()
                 .filter(stack -> !stack.isEmpty())
                 .map(ItemStack::copy)
                 .toList();
     }
 
-    record StackOutput(ItemStack stack) implements BrewingResult {
-        public StackOutput {
-            stack = stack.copy();
+    record StackOutput(ItemStackTemplate template) implements BrewingResult {
+        public StackOutput(ItemStack stack) {
+            this(ItemStackTemplate.fromNonEmptyStack(stack));
+        }
+
+        public ItemStack stack() {
+            return template.create();
         }
 
         @Override
         public ItemStack assemble(ItemStack input) {
-            return stack.copy();
+            return template.create();
         }
 
         @Override
         public ItemStack preview() {
-            return stack.copy();
+            return template.create();
         }
     }
 
@@ -133,9 +144,8 @@ public sealed interface BrewingResult
 
         @Override
         public List<ItemStack> displayInputs(Ingredient input, HolderLookup.Provider registries) {
-            List<Item> inputItems = Arrays.stream(input.getItems())
-                    .filter(stack -> !stack.isEmpty())
-                    .map(ItemStack::getItem)
+            List<Item> inputItems = input.items()
+                    .map(Holder::value)
                     .distinct()
                     .toList();
 

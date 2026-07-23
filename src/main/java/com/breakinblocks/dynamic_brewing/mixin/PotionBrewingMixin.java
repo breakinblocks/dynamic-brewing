@@ -53,8 +53,10 @@ abstract class PotionBrewingMixin implements PotionBrewingAccess {
     @Override
     public BrewingRecipeSnapshot dynamicBrewing$getSnapshot(Level level) {
         BrewingRecipeSnapshot snapshot = dynamicBrewing$snapshot;
-        if (snapshot == null || !snapshot.isCurrent(level.getRecipeManager())) {
-            snapshot = BrewingRecipeSnapshot.create(level, registry.recipes());
+        if (snapshot == null || !snapshot.isCurrent(level)) {
+            snapshot = level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager
+                    ? BrewingRecipeSnapshot.create(level, registry.recipes())
+                    : BrewingRecipeSnapshot.create(level);
             dynamicBrewing$snapshot = snapshot;
         }
         return snapshot;
